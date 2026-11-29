@@ -2,6 +2,7 @@
 
 {
   flake-file.description = "taheris dotfiles";
+  flake-file.auto-follow.enable = true;
 
   flake-file.inputs = {
     nixpkgs.url = "git+ssh://git@github.com/nixos/nixpkgs.git?ref=nixpkgs-unstable&shallow=1";
