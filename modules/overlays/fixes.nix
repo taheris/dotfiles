@@ -49,6 +49,12 @@
       __structuredAttrs = false;
     };
 
+    # mycli 2.20 pins pycryptodomex to 3.23.x, but Nixpkgs ships 3.24.x.
+    # Remove when Nixpkgs packages mycli with a compatible dependency constraint.
+    mycli = prev.mycli.overridePythonAttrs (old: {
+      pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "pycryptodomex" ];
+    });
+
     # Accept Cython's new TypeError wording without disabling the regression test.
     # Remove once nixpkgs-unstable includes https://github.com/NixOS/nixpkgs/pull/576063.
     pythonPackagesExtensions = (prev.pythonPackagesExtensions or [ ]) ++ [
