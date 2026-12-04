@@ -12,8 +12,6 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-mod rex;
-
 type Result<T> = std::result::Result<T, String>;
 
 fn output(program: &str, args: &[&str]) -> Result<String> {
@@ -589,7 +587,7 @@ fn dispatch(action: &str, wm: &impl WindowManager, tmux: &Tmux) -> Result<()> {
 }
 
 const USAGE: &str =
-    "Usage: terminal-bridge launch [--terminal <alacritty|rex>] | <slurp|expel> --wm <niri|omniwm>";
+    "Usage: terminal-bridge launch [--terminal alacritty] | <slurp|expel> --wm <niri|omniwm>";
 
 fn main_result() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -604,7 +602,6 @@ fn main_result() -> Result<()> {
             Ok(())
         }
         ["launch"] | ["launch", "--terminal", "alacritty"] => launch(),
-        ["launch", "--terminal", "rex"] => rex::launch(&last_directory()),
         [
             action @ ("slurp" | "expel"),
             "--wm",

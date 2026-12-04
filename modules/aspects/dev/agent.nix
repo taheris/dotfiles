@@ -75,10 +75,6 @@
       ];
 
       home.file = {
-        ".agents/skills/rex" = {
-          source = ./_agent/skills/rex;
-          recursive = true;
-        };
         ".agents/skills/socratic-tutor" = {
           source = ./_agent/skills/socratic-tutor;
           recursive = true;

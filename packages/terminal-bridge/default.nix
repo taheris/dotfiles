@@ -37,7 +37,7 @@ rustPlatform.buildRustPackage {
   '';
 
   meta = {
-    description = "Alacritty/Rex launcher and terminal-aware niri/OmniWM tmux pane transfers";
+    description = "Alacritty launcher and terminal-aware niri/OmniWM tmux pane transfers";
     mainProgram = "terminal-bridge";
     platforms = lib.platforms.unix;
   };
