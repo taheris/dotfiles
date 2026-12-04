@@ -1537,17 +1537,19 @@ Config from https://github.com/doomemacs/doomemacs/pull/6683.
   "Send input to the LLM associated with the current buffer."
   (interactive)
   (call-interactively
-   (if (derived-mode-p 'agent-shell-mode)
-       #'agent-shell-submit
-     #'gptel-send)))
+   (cond ((derived-mode-p 'agent-shell-mode) #'agent-shell-submit)
+         ((derived-mode-p 'lispm-chat-mode) #'lispm-chat-send)
+         ((bound-and-true-p lispm-session-mode) #'lispm-send)
+         (t #'gptel-send))))
 
 (defun my/llm-interrupt ()
   "Interrupt the LLM associated with the current buffer."
   (interactive)
   (call-interactively
-   (if (derived-mode-p 'agent-shell-mode)
-       #'agent-shell-interrupt
-     #'gptel-abort)))
+   (cond ((derived-mode-p 'agent-shell-mode) #'agent-shell-interrupt)
+         ((derived-mode-p 'lispm-chat-mode) #'lispm-chat-interrupt)
+         ((bound-and-true-p lispm-session-mode) #'lispm-abort)
+         (t #'gptel-abort))))
 
 (after! gptel
   (require 'gptel-openai-oauth)
@@ -1607,7 +1609,11 @@ Config from https://github.com/doomemacs/doomemacs/pull/6683.
        :desc "New agent session"           "n" #'agent-shell-new-shell
        :desc "Compose agent prompt"        "c" #'agent-shell-prompt-compose
        :desc "Add region to agent"         "r" #'agent-shell-send-region
-       :desc "Add file to agent"           "f" #'agent-shell-send-file))
+       :desc "Add file to agent"           "f" #'agent-shell-send-file
+       :desc "Open LispM agent"            "l" #'lispm
+       :desc "Resume LispM session"        "L" #'lispm-resume
+       :desc "LispM pending approvals"     "i" #'lispm-agenda
+       :desc "Open LispM terminal"         "t" #'lispm-terminal))
 #+end_src
 
 Open all org-mode buffers with gptel.
@@ -1657,6 +1663,41 @@ Don't save or restore gptel state to org buffer.
         agent-shell-openai-authentication (agent-shell-openai-make-authentication :login t)
         agent-shell-openai-default-model-id "gpt-6.2-sol"
         agent-shell-openai-default-config-options '(("reasoning_effort" . "medium"))))
+#+end_src
+
+*** LispM Agent
+
+=SPC l l= starts a chat in an ordinary buffer. =SPC l i= lists pending tool
+approvals across live sessions. The full-frame terminal (=SPC l t=) is optional;
+=C-c C-q= restores the previous layout.
+
+#+begin_src emacs-lisp :tangle packages.el
+(package! mcp :pin "2d172809cbdb2a40d86b28ad73bd65547cefe0e1")
+(package! eat
+  :recipe (:files (:defaults "term" "terminfo" "integration" "*.ti" (:exclude "*-tests.el")))
+  :pin "c91451f2d17453c19d3fa76faa4945cbe54e14ce")
+(package! lispm-ui
+  :recipe (:host github :repo "LispMachineLab/lispm-ui" :files ("*.el" "icons" "i18n"))
+  :pin "e9f7058e5f2ae4d9723d7a041fa1902d1e9f86ec")
+(package! lispm-auth
+  :recipe (:host github :repo "LispMachineLab/lispm-auth" :files ("*.el" "images"))
+  :pin "f4cd79f7c5e2062191c81b19a5ed91aa91573921")
+;; v0.26.0 locates bin/, i18n/ and skills/ relative to lisp/. Keep the checkout layout.
+(package! lispm
+  :recipe (:host github :repo "LispMachineLab/lispm-agent" :build nil)
+  :pin "f6b3c2963db7ad28a92a31f4f1eec89439ca7daf")
+#+end_src
+
+#+begin_src emacs-lisp
+(add-load-path! (expand-file-name "straight/repos/lispm-agent/lisp" doom-local-dir))
+(autoload 'lispm-terminal "lispm-terminal" nil t)
+(use-package! lispm
+  :commands (lispm lispm-resume lispm-agenda)
+  :init (setq lispm-mcp-server-autostart nil)
+  :config
+  ;; Project memory and messages can reach other assignments. Ask before sharing.
+  (setf (alist-get 'memory lispm-default-policy) 'ask
+        (alist-get 'comm lispm-default-policy) 'ask))
 #+end_src
 
 * Functions
