@@ -67,16 +67,9 @@ in
       drsf = "darwin-rebuild switch --flake ${dotfiles}";
       drsg = "darwin-rebuild --switch-generation";
 
-      # wrix-builder
-      wb = "wrix-builder";
-      wbc = "wrix-builder config";
-      wbs = "wrix-builder status";
-      wbsu = "wrix-builder setup";
-      wbsur = "wrix-builder setup-routes";
-      wbsush = "wrix-builder setup-ssh";
-      wbst = "wrix-builder start";
-      wbsp = "wrix-builder stop";
-      wbsh = "wrix-builder ssh";
+      # On-demand nix-darwin Linux builder
+      lbs = "launchctl print system/org.nixos.linux-builder";
+      lbsh = "sudo ssh linux-builder";
     }
 
     # linux-specific

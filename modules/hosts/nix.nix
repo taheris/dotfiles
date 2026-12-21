@@ -211,7 +211,7 @@
 
           nixpkgs.hostPlatform = host.system;
 
-          # Host-only workaround; removal conditions: df-ebl and the package below.
+          # Host-only workaround; see packages/tailscale-nextdns for removal conditions.
           # https://github.com/tailscale/tailscale/issues/6130
           services.tailscale.package = pkgs.tailscale-nextdns;
 

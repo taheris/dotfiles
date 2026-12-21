@@ -28,7 +28,7 @@ let
     builders = lib.mkOption {
       type = lib.types.submodule {
         options = {
-          wrix.enable = lib.mkEnableOption "the local wrix Linux builder";
+          local.enable = lib.mkEnableOption "the local Virtualization.framework Linux builder";
           nix.enable = lib.mkEnableOption "the remote nix Linux builder";
         };
       };

@@ -112,7 +112,6 @@
             packages = with pkgs; [
               playerctl
               ungoogled-chromium
-              wrix-focus-notification
               xwayland-satellite
               (writeShellScriptBin "niri-session-save" "exec ${session.save}")
               (writeShellScriptBin "niri-session-restore" "exec ${session.restore}")
@@ -186,21 +185,6 @@
                 "Mod+A" = {
                   action.spawn = [ (lib.getExe config.programs.wlr-which-key.package) ];
                   hotkey-overlay.title = "Applications";
-                  repeat = false;
-                };
-
-                # Agent attention
-                "Mod+P" = {
-                  action.spawn = [ "${pkgs.wrix-focus-notification}/bin/wrix-focus-notification" ];
-                  hotkey-overlay.title = "Focus waiting agent";
-                  repeat = false;
-                };
-                "Mod+Shift+P" = {
-                  action.spawn = [
-                    "${pkgs.wrix-focus-notification}/bin/wrix-focus-notification"
-                    "--return"
-                  ];
-                  hotkey-overlay.title = "Return from agent";
                   repeat = false;
                 };
 

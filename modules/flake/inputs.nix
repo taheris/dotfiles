@@ -31,6 +31,11 @@
       flake = false;
     };
 
+    fenix = {
+      url = "git+https://github.com/nix-community/fenix.git?ref=main&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     flake-file.url = "git+ssh://git@github.com/vic/flake-file.git?shallow=1";
 
     flake-parts = {
@@ -71,12 +76,6 @@
     secrets = {
       url = "git+ssh://git@github.com/taheris/secrets.git?ref=main&shallow=1";
       flake = false;
-    };
-
-    wrix = {
-      url = "git+ssh://git@github.com/taheris/wrix.git?ref=main&shallow=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
     };
   };
 }

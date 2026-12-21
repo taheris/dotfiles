@@ -1,12 +1,11 @@
 { lib, tailscale }:
 
-# Removal tracker: df-ebl (includes native/source-worker acceptance criteria).
 # Upstream: https://github.com/tailscale/tailscale/issues/6130
 # Remove when packaged upstream discovers NextDNS endpoints through profiled DoH
 # (not unprofiled UDP), and ordinary-DNS + signed source-worker checks pass without
 # this override. PR19073 is related, but its UDP bootstrap is not applied here.
 # Do not gate nixpkgs updates on a version allowlist. Patch application and the
-# offline tests below still catch incompatibilities; `make check` monitors upstream.
+# offline tests below still catch incompatibilities; scripts/warn-nextdns-issue.sh monitors upstream.
 tailscale.overrideAttrs (old: {
   patches = (old.patches or [ ]) ++ [ ./profiled-nextdns-bootstrap.patch ];
 

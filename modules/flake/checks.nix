@@ -22,6 +22,32 @@
       linuxHome = config.flake.homeConfigurations."shaun@nix".config;
       linuxSystem = config.flake.nixosConfigurations.nix.config;
 
+      builderValid =
+        host:
+        let
+          inherit (host.config) nix;
+          builder = nix.linux-builder;
+          vm = builder.package.nixosConfig.virtualisation;
+        in
+        builder.enable
+        && nix.distributedBuilds
+        && !nix.settings.builders-use-substitutes
+        && vm.vz.rosetta.enable
+        && vm.cores == 4
+        && vm.memorySize == 8192
+        && vm.diskSize == 65536
+        && lib.any (
+          machine:
+          machine.hostName == "linux-builder"
+          &&
+            machine.systems == [
+              "aarch64-linux"
+              "x86_64-linux"
+            ]
+          && machine.maxJobs == 4
+          && !(lib.elem "kvm" machine.supportedFeatures)
+        ) nix.buildMachines;
+
       gcValid =
         lib.all (gc: gc.automatic && gc.dates == [ "weekly" ] && gc.options == "--delete-older-than 30d") [
           linuxSystem.nix.gc
@@ -68,9 +94,14 @@
     in
     {
       # A report only: don't pull foreign systems into the native build closure.
-      checks.host-configurations = pkgs.writeText "host-configurations.json" (
-        builtins.unsafeDiscardStringContext (builtins.toJSON configurations)
-      );
+      checks.host-configurations =
+        assert lib.assertMsg (lib.all builderValid [
+          config.flake.darwinConfigurations.m1
+          config.flake.darwinConfigurations.m2
+        ]) "invalid Apple Silicon Linux builder configuration";
+        pkgs.writeText "host-configurations.json" (
+          builtins.unsafeDiscardStringContext (builtins.toJSON configurations)
+        );
 
       checks.lint =
         pkgs.runCommand "dotfiles-lint"

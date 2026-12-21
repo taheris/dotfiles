@@ -1,13 +1,13 @@
 .claude/
 .direnv/
 .pi/
-.wrix/
 result
 result-*
 
-# Beads / Dolt files
+# Protect local state and credentials left behind in older checkouts.
+.beads/
+.beads-credential-key
+.beads.gate.lock*
 .dolt/
 *.db
-.beads-credential-key
-.beads/proxieddb/
-*.gate.lock*
+.wrix/

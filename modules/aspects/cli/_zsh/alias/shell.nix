@@ -12,7 +12,6 @@ in
     cdd = "cd ${taheris}/dotfiles";
     cdo = "cd ${taheris}/org";
     cds = "cd ${taheris}/secrets";
-    cdw = "cd ${taheris}/wrix";
 
     # cd back
     cdb = "cd -";

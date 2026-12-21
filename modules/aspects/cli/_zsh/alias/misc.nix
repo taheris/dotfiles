@@ -39,35 +39,5 @@
 
     # gpg
     gpgd = "gpg2 --decrypt";
-
-    # beads
-    bdr = "bd ready";
-    bds = "bd status";
-    bdsh = "bd show";
-    bdcr = "bd create";
-    bdup = "bd update";
-    bdcl = "bd close";
-    bdro = "bd reopen";
-    bdsr = "bd search";
-    bdsa = "bd stats";
-    bdd = "bd doctor";
-    bdpf = "bd preflight";
-
-    # beads list
-    bdl = "bd list";
-    bdla = "bd list --all";
-    bdlo = "bd list --status=open";
-    bdli = "bd list --status=in_progress";
-    bdlc = "bd list --status=closed";
-    bdlbl = "bd list --status=blocked";
-    bdbl = "bd blocked";
-
-    # beads memories
-    bdm = "bd memories";
-    bdre = "bd remember";
-
-    # beads dependencies
-    bdde = "bd dep";
-    bddea = "bd dep add";
   };
 }

@@ -107,7 +107,6 @@ return {
     },
     hotkeys = {
         -- Reserve Option(+Shift)+C/E/I/N/U/Grave for Portuguese characters.
-        -- Karabiner handles Option(+Shift)+P for Wrix agent attention.
         -- Omitted global actions are unassigned (except Undo/Redo defaults).
         { id = "switchWorkspace.0", binding = "Option+1" },
         { id = "moveToWorkspace.0", binding = "Option+Shift+1" },

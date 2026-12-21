@@ -2,7 +2,7 @@ SHELL := /usr/bin/env bash
 
 HOST ?= $(shell hostname -s)
 
-.PHONY: help check test build lint flake mac-hostname mac-brew mac-nix mac-flake nixos-boot nixos-home
+.PHONY: help check test test-builder build lint flake mac-hostname mac-brew mac-nix mac-flake nixos-boot nixos-home
 .DEFAULT_GOAL := help
 
 define get_arg
@@ -20,6 +20,9 @@ check: ## Evaluate every host, home and flake output without building
 
 test: ## Build native flake checks and run their tests
 	@nix flake check
+
+test-builder: ## Exercise ARM and x86 Linux builds on the configured builders
+	@nix build --impure --max-jobs 0 --no-link -L --file scripts/test-linux-builder.nix
 
 build: ## Build the current system without switching (override HOST=name)
 ifeq ($(shell uname -s),Darwin)

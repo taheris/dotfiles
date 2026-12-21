@@ -25,6 +25,10 @@
       url = "git+https://github.com/doomemacs/core.git?ref=master&shallow=1&submodules=1";
       flake = false;
     };
+    fenix = {
+      url = "git+https://github.com/nix-community/fenix.git?ref=main&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     flake-file = {
       url = "git+ssh://git@github.com/vic/flake-file.git?shallow=1";
     };
@@ -75,13 +79,6 @@
     };
     stylix = {
       url = "git+ssh://git@github.com/nix-community/stylix.git?ref=master&shallow=1";
-      inputs = {
-        flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
-      };
-    };
-    wrix = {
-      url = "git+ssh://git@github.com/taheris/wrix.git?ref=main&shallow=1";
       inputs = {
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";

@@ -14,10 +14,12 @@
       inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
       inherit (pkgs.stdenv.hostPlatform) system;
 
-      # Reuse the sandbox's exact toolchain derivation — sccache hashes the
-      # compiler binary, so a re-instantiated fenix would miss cross-boundary.
-      wrixLib = inputs.wrix.legacyPackages.${system}.lib;
-      wrixToolchain = wrixLib.profiles.rust.toolchain;
+      fenix = inputs.fenix.packages.${system};
+      toolchain = fenix.combine [
+        fenix.stable.defaultToolchain
+        fenix.stable.rust-analyzer-preview
+        fenix.stable.rust-src
+      ];
 
       sccacheBin = "${pkgs.sccache}/bin/sccache";
       sccacheCacheDir = "${config.home.homeDirectory}/.cache/sccache";
@@ -67,7 +69,7 @@
           target = ".cargo/config.toml";
           source = (pkgs.formats.toml { }).generate "cargo-config" {
             build = {
-              rustc = "${wrixToolchain}/bin/rustc";
+              rustc = "${toolchain}/bin/rustc";
               rustc-wrapper = sccacheBin;
             };
 
@@ -86,7 +88,7 @@
         };
 
         sessionPath = [
-          "${wrixToolchain}/bin"
+          "${toolchain}/bin"
           "${config.home.homeDirectory}/.cargo/bin"
         ];
 
@@ -94,7 +96,7 @@
           sccacheEnvironment
           // {
             CARGO_INCREMENTAL = "0";
-            RUST_SRC_PATH = "${wrixToolchain}/lib/rustlib/src/rust/library";
+            RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
             RUSTC_WRAPPER = sccacheBin;
           }
           // optionalAttrs isDarwin {

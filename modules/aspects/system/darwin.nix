@@ -5,9 +5,9 @@
     { host, ... }:
     {
       homeManager =
-        { pkgs, ... }:
+        { lib, pkgs, ... }:
         {
-          home.packages = with pkgs; [ cookie7 ];
+          home.packages = [ pkgs.cookie7 ] ++ lib.optional pkgs.stdenv.hostPlatform.isAarch64 pkgs.container;
 
           targets.darwin = {
             copyApps.enable = false;
@@ -80,17 +80,6 @@
                 text = ''
                   Host nix
                     ProxyCommand ${nixBuilderProbe} %h %p
-                '';
-              };
-
-              "ssh/ssh_config.d/100-wrix-builder.conf" = mkIf builders.wrix.enable {
-                text = ''
-                  Host wrix-builder
-                    Hostname localhost
-                    Port 2222
-                    User builder
-                    HostKeyAlias wrix-builder
-                    IdentityFile /etc/nix/wrix_builder_ed25519
                 '';
               };
 
@@ -188,42 +177,52 @@
 
           nix = {
             enable = true;
-            distributedBuilds = builders.wrix.enable || builders.nix.enable;
+            distributedBuilds = mkIf builders.nix.enable true;
             gc.automatic = true;
             optimise.automatic = true;
 
-            buildMachines =
-              optional builders.wrix.enable {
-                hostName = "localhost:2222";
-                maxJobs = 4;
-                protocol = "ssh-ng";
-                speedFactor = 1;
-                sshKey = "/etc/nix/wrix_builder_ed25519";
-                sshUser = "builder";
-                systems = [ "aarch64-linux" ];
-                supportedFeatures = [
-                  "benchmark"
-                  "big-parallel"
-                ];
-              }
-              ++ optional builders.nix.enable {
-                hostName = "nix";
-                maxJobs = 8;
-                sshUser = host.user;
-                sshKey = "/etc/nix/nix_builder_key";
-                systems = [
-                  "aarch64-linux"
-                  "x86_64-linux"
-                ];
-                supportedFeatures = [
-                  "benchmark"
-                  "big-parallel"
-                  "kvm"
-                  "nixos-test"
-                ];
+            linux-builder = mkIf builders.local.enable {
+              enable = true;
+              package = pkgs.darwin.linux-builder-vz;
+              systems = [
+                "aarch64-linux"
+                "x86_64-linux"
+              ];
+              # M1/M2 support Rosetta translation but not nested KVM.
+              supportedFeatures = [
+                "benchmark"
+                "big-parallel"
+              ];
+              config.virtualisation = {
+                cores = 4;
+                darwin-builder = {
+                  memorySize = 8 * 1024;
+                  diskSize = 64 * 1024;
+                };
               };
+            };
+
+            buildMachines = optional builders.nix.enable {
+              hostName = "nix";
+              maxJobs = 8;
+              sshUser = host.user;
+              sshKey = "/etc/nix/nix_builder_key";
+              systems = [
+                "aarch64-linux"
+                "x86_64-linux"
+              ];
+              supportedFeatures = [
+                "benchmark"
+                "big-parallel"
+                "kvm"
+                "nixos-test"
+              ];
+            };
 
             settings = {
+              # Fetch substitutes on the host: the VZ guest can time out reaching
+              # cache.nixos.org. Remove once direct guest downloads work reliably.
+              builders-use-substitutes = mkIf builders.local.enable (lib.mkForce false);
               download-buffer-size = 500 * 1024 * 1024;
               experimental-features = "nix-command flakes";
               substituters = [

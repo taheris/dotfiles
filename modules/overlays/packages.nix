@@ -21,13 +21,6 @@ in
       terminal-bridge = callPackage ../../packages/terminal-bridge { };
       obs-video-crop = callPackage ../../packages/obs-video-crop { };
 
-      beads = inputs.wrix.packages.${system}.beads;
-      wrix = inputs.wrix.packages.${system}.wrix;
-      wrix-notify-host = inputs.wrix.packages.${system}.wrix-notify-host;
-      wrix-builder = inputs.wrix.packages.${system}.wrix-builder;
-      wrix-notifyd = inputs.wrix.packages.${system}.wrix-notifyd;
-      wrix-focus-notification = inputs.wrix.packages.${system}.wrix-focus-notification;
-
       stable = import inputs.nixpkgs-stable {
         inherit system;
         config.allowUnfree = true;

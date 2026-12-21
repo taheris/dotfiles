@@ -1,96 +1,25 @@
-{ lib, ... }:
+{ ... }:
 
 {
   my.agent.homeManager =
     {
       config,
+      lib,
       pkgs,
       ...
     }:
     let
-      inherit (lib) mkIf mkMerge optionals;
-      inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
-      inherit (pkgs.stdenv.hostPlatform) isAarch64;
-
-      inherit (config.my) builders;
-
-      packages = with pkgs; [
-        beads
-        pi-coding-agent
-        wrix
-        wrix-notify-host
-        wrix-notifyd
-        wrix-focus-notification
-      ];
-
-      darwinPackages =
-        with pkgs;
-        [
-          terminal-notifier
-        ]
-        ++ optionals isAarch64 [
-          container
-        ];
-
-      builderPackages = with pkgs; [
-        wrix-builder
-      ];
-
-      linuxPackages = with pkgs; [
-        libnotify
-      ];
-
-      codexNotify = pkgs.writeShellScript "codex-notify" ''
-        # Codex appends the event as a JSON argument, not stdin.
-        if ! ${pkgs.jq}/bin/jq -e '.type == "agent-turn-complete"' \
-          <<< "''${1:-}" >/dev/null 2>&1; then
-          exit 0
-        fi
-
-        # Origin is captured by the launcher, never by this callback.
-        ${pkgs.wrix-notify-host}/bin/wrix-notify-host 'Codex' 'Turn complete. Awaiting input...' || :
-      '';
-
-      codexLauncher = pkgs.writeShellScriptBin "codex" ''
-        exec ${pkgs.wrix}/bin/wrix notify run -- ${lib.getExe pkgs.codex} "$@"
-      '';
-
-      codexPackage = pkgs.symlinkJoin {
-        name = "codex-wrix-${pkgs.codex.version}";
-        inherit (pkgs.codex) version meta;
-        paths = [ pkgs.codex ];
-        postBuild = ''
-          ln -sf ${codexLauncher}/bin/codex "$out/bin/codex"
-        '';
-      };
-
+      inherit (pkgs.stdenv.hostPlatform) isDarwin;
     in
     {
-      home.packages = mkMerge [
-        packages
-        (mkIf (isDarwin && builders.wrix.enable) builderPackages)
-        (mkIf isDarwin darwinPackages)
-        (mkIf isLinux linuxPackages)
+      home.packages = [
+        pkgs.pi-coding-agent
+        (if isDarwin then pkgs.terminal-notifier else pkgs.libnotify)
       ];
 
-      home.file = {
-        ".agents/skills/socratic-tutor" = {
-          source = ./_agent/skills/socratic-tutor;
-          recursive = true;
-        };
-      };
-
-      launchd.agents = {
-        wrix-notifyd = mkIf isDarwin {
-          enable = true;
-          config = {
-            ProgramArguments = [ "${pkgs.wrix-notifyd}/bin/wrix-notifyd" ];
-            KeepAlive = true;
-            RunAtLoad = true;
-            StandardOutPath = "/tmp/wrix-notifyd.log";
-            StandardErrorPath = "/tmp/wrix-notifyd.log";
-          };
-        };
+      home.file.".agents/skills/socratic-tutor" = {
+        source = ./_agent/skills/socratic-tutor;
+        recursive = true;
       };
 
       programs.claude-code = {
@@ -140,14 +69,11 @@
               "Bash(cargo check:*)"
               "Bash(cargo build:*)"
               "Bash(cargo test:*)"
-              "Bash(bd:*)"
               "Bash(git diff:*)"
               "Bash(git log:*)"
               "Bash(git status:*)"
-              "Bash(gt:*)"
               "Bash(ls:*)"
               "Bash(make:*)"
-              "Bash(nix run .)"
               "Bash(yarn test)"
 
               "WebSearch"
@@ -176,30 +102,19 @@
 
       programs.codex = {
         enable = true;
-        package = codexPackage;
         # Preserve trusted projects and other settings written interactively by Codex.
         mutableSettings = true;
-        settings = {
-          notify = [ "${codexNotify}" ];
-          # Completion uses the callback; retain terminal approval alerts.
-          tui.notifications = [ "approval-requested" ];
-        };
+        settings.tui.notifications = true;
       };
 
-      systemd.user.services.wrix-notifyd = mkIf isLinux {
-        Unit = {
-          Description = "Wrix notification daemon";
-          After = [ "graphical-session.target" ];
-        };
-        Service = {
-          Type = "simple";
-          ExecStart = "${pkgs.wrix-notifyd}/bin/wrix-notifyd";
-          Restart = "always";
-          RestartSec = 5;
-        };
-        Install = {
-          WantedBy = [ "graphical-session.target" ];
-        };
-      };
+      # Mutable settings merge rather than prune. Remove this migration after
+      # all hosts have switched away from the old generated callback.
+      home.activation.removeLegacyCodexNotify = lib.hm.dag.entryAfter [ "codexMutableSettings" ] ''
+        codexConfig="$HOME/.codex/config.toml"
+        oldCallback='^notify = \["/nix/store/[a-z0-9]{32}-codex-notify"\]$'
+        if [[ -f "$codexConfig" && ! -L "$codexConfig" ]] && grep -Eq "$oldCallback" "$codexConfig"; then
+          run ${pkgs.gnused}/bin/sed -Ei "\|$oldCallback|d" "$codexConfig"
+        fi
+      '';
     };
 }

@@ -68,23 +68,6 @@
         "type": "github"
       }
     },
-    "crane": {
-      "locked": {
-        "lastModified": 1793836618,
-        "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
-        "ref": "master",
-        "rev": "79fd63528501446749c09f08cad486a58c7d173e",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/ipetkov/crane.git"
-      },
-      "original": {
-        "ref": "master",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/ipetkov/crane.git"
-      }
-    },
     "dank-qml-common": {
       "flake": false,
       "locked": {
@@ -230,7 +213,6 @@
     "fenix": {
       "inputs": {
         "nixpkgs": [
-          "wrix",
           "nixpkgs"
         ],
         "rust-analyzer-src": "rust-analyzer-src"
@@ -417,24 +399,6 @@
         "url": "ssh://git@github.com/vic/import-tree.git"
       }
     },
-    "loom-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794186573,
-        "narHash": "sha256-eBWQqlEEihkSLh5S5OQqfqf41e+Kjd2G+8v4zpUoCdk=",
-        "ref": "main",
-        "rev": "9a7e0610d0d29f468c83ef7c0f322f9d5e99a930",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/taheris/loom.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/taheris/loom.git"
-      }
-    },
     "niri": {
       "inputs": {
         "niri-stable": "niri-stable",
@@ -580,6 +544,7 @@
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
         "doom": "doom",
+        "fenix": "fenix",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "hex": "hex",
@@ -594,8 +559,7 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "secrets": "secrets",
         "sops-nix": "sops-nix",
-        "stylix": "stylix",
-        "wrix": "wrix"
+        "stylix": "stylix"
       }
     },
     "rust-analyzer-src": {
@@ -770,58 +734,6 @@
         "owner": "tinted-theming",
         "repo": "base16-zed",
         "type": "github"
-      }
-    },
-    "treefmt-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "wrix",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
-        "ref": "main",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/numtide/treefmt-nix.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/numtide/treefmt-nix.git"
-      }
-    },
-    "wrix": {
-      "inputs": {
-        "crane": "crane",
-        "fenix": "fenix",
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "loom-src": "loom-src",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": "treefmt-nix"
-      },
-      "locked": {
-        "lastModified": 1795168917,
-        "narHash": "sha256-BWaBktJi9YMARUZ8ndSWFnJzL6nejNKU8uMyZh3QcWs=",
-        "ref": "main",
-        "rev": "d1fbcb55cec8ef4757c4fc8d828554f1b4f31343",
-        "shallow": true,
-        "type": "git",
-        "url": "ssh://git@github.com/taheris/wrix.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "ssh://git@github.com/taheris/wrix.git"
       }
     },
     "xwayland-satellite-stable": {
