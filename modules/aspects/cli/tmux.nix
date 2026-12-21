@@ -4,6 +4,8 @@
   my.tmux.homeManager =
     { pkgs, ... }:
     let
+      copy =
+        if pkgs.stdenv.hostPlatform.isDarwin then "/usr/bin/pbcopy" else "${pkgs.wl-clipboard}/bin/wl-copy";
       saveLastDir = pkgs.writeShellScript "tmux-save-last-dir" ''
         printf '%s' "$1" > "''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}/last-dir"
       '';
@@ -114,8 +116,8 @@
 
           # Copy-mode-vi
           unbind   -T copy-mode-vi Enter
-          bind-key -T copy-mode-vi Enter send-keys -X copy-pipe "pbcopy"
-          bind-key -T copy-mode-vi y     send-keys -X copy-pipe "pbcopy" \; send -X cancel
+          bind-key -T copy-mode-vi Enter send-keys -X copy-pipe "${copy}"
+          bind-key -T copy-mode-vi y     send-keys -X copy-pipe "${copy}" \; send -X cancel
           bind-key -T copy-mode-vi v     send-keys -X begin-selection
           bind-key -T copy-mode-vi C-v   send-keys -X rectangle-toggle \; send -X begin-selection
 

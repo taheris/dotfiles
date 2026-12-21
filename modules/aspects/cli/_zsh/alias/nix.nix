@@ -1,4 +1,9 @@
-{ flakeUser, ... }:
+{
+  flakeUser,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   programs.zsh.shellAliases = {
@@ -92,18 +97,21 @@
     # home-manager
     hm = "home-manager";
     hmb = "home-manager build";
-    hmbf = "home-manager build --flake ${flakeUser}";
     hme = "home-manager edit";
     hmeg = "home-manager expire-generations";
     hmego = "home-manager expire-generations '-30 days'";
     hmg = "home-manager generations";
     hmh = "home-manager help";
     hmn = "home-manager news";
-    hmnf = "home-manager news --flake ${flakeUser}";
     hmo = "home-manager option";
     hmp = "home-manager packages";
     hmrmg = "home-manager remove-generations";
     hms = "home-manager switch";
+  }
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    # Darwin bundles Home Manager into darwin-rebuild (drsf).
+    hmbf = "home-manager build --flake ${flakeUser}";
+    hmnf = "home-manager news --flake ${flakeUser}";
     hmsf = "home-manager switch --flake ${flakeUser}";
   };
 }

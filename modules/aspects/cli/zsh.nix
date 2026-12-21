@@ -96,15 +96,6 @@
           # carapace
           zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
           source <(carapace _carapace)
-
-          # fzf
-          eval "$(fzf --zsh)"
-
-          # kubernetes
-          source <(kubectl completion zsh)
-
-          # starship
-          eval "$(starship init zsh)"
         '';
       };
     };

@@ -248,7 +248,7 @@ in
 
     # apple container exec
     acex = "container exec --interactive --tty";
-    acexr = "container exec --interactive --tty --user root|0:0";
+    acexr = "container exec --interactive --tty --user 0:0";
     acexu = "container exec --interactive --tty --user \"$(id -u):$(id -g)\"";
 
     # apple container run

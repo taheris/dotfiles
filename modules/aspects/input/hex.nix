@@ -32,7 +32,7 @@
         imports = [ inputs.hex.homeManagerModules.default ];
 
         home.packages = lib.optionals isDarwin [
-          (pkgs.callPackage ../../../packages/hex-app-record { })
+          pkgs.hex-app-record
         ];
 
         programs.hex = {

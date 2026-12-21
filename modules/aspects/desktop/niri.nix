@@ -2,7 +2,7 @@
 
 {
   my.niri =
-    { host, ... }:
+    { ... }:
     {
       homeManager =
         {

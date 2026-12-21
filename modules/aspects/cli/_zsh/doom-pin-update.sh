@@ -10,13 +10,11 @@ CONFIG_FILE="${HOME}/src/github.com/taheris/dotfiles/modules/aspects/dev/_emacs/
 DRY_RUN=false
 
 update_all_packages() {
-    local -A packages
-    local updates=0
-    local temp_file pkg_name old_pin
+    local updates=0 failures=0
+    local temp_file pkg_name old_pin pins
 
-    load_pinned_packages packages
-
-    if [[ ${#packages[@]} -eq 0 ]]; then
+    pins=$(parse_pinned_packages)
+    if [[ -z "$pins" ]]; then
         echo "⚠ No pinned packages found in config.org"
         echo ""
         echo "────────────────────────────────────────"
@@ -27,14 +25,19 @@ update_all_packages() {
     temp_file=$(mktemp)
     cp "$CONFIG_FILE" "$temp_file"
 
-    for pkg_name in "${!packages[@]}"; do
-        old_pin="${packages[$pkg_name]}"
+    while IFS='|' read -r pkg_name old_pin; do
         if update_package "$pkg_name" "$old_pin" "$temp_file"; then
-            ((updates++)) || true
+            ((++updates))
+        elif [[ $? -ne 1 ]]; then
+            ((++failures))
         fi
-    done
+    done <<< "$pins"
 
-    if [[ $updates -eq 0 ]]; then
+    if ((failures)); then
+        echo "Failed to update $failures package(s); leaving config.org unchanged." >&2
+        rm -f "$temp_file" "${temp_file}.bak"
+        return 1
+    elif [[ $updates -eq 0 ]]; then
         echo "✓ All pins are up to date!"
         rm "$temp_file"
     else
@@ -47,10 +50,9 @@ update_all_packages() {
             echo "✓ Updated $CONFIG_FILE"
         fi
     fi
-
-    return "$updates"
 }
 
+# 0 = update, 1 = already current, 2 = failure.
 update_package() {
     local pkg_name="$1"
     local old_pin="$2"
@@ -61,22 +63,20 @@ update_package() {
 
     if [[ -z "$repo_dir" ]]; then
         echo "⚠ $pkg_name: no matching repo found in $EMACS_DIR"
-        return 1
+        return 2
     fi
 
     # Fetch latest changes from remote
     echo "🔄 Fetching $pkg_name..."
     if ! fetch_repo "$EMACS_DIR/$repo_dir"; then
         echo "⚠ $pkg_name: failed to fetch from remote"
-        return 1
+        return 2
     fi
 
     # Get the latest commit from remote tracking branch
-    new_pin=$(get_latest_commit "$EMACS_DIR/$repo_dir")
-
-    if [[ -z "$new_pin" ]]; then
+    if ! new_pin=$(get_latest_commit "$EMACS_DIR/$repo_dir"); then
         echo "⚠ $pkg_name: could not get git hash from $repo_dir"
-        return 1
+        return 2
     fi
 
     if [[ "$old_pin" != "$new_pin" ]]; then
@@ -89,7 +89,7 @@ update_package() {
         echo ""
 
         if [[ "$DRY_RUN" == false ]]; then
-            update_pin_in_file "$temp_file" "$old_pin" "$new_pin"
+            update_pin_in_file "$temp_file" "$old_pin" "$new_pin" || return 2
         fi
         return 0
     else
@@ -106,13 +106,13 @@ fetch_repo() {
 
 # Get the latest commit hash from remote tracking branch
 get_latest_commit() {
-    local repo_path="$1"
-    # Try to get the latest commit from the remote tracking branch
-    git -C "$repo_path" rev-parse origin/HEAD 2>/dev/null || \
-        git -C "$repo_path" rev-parse origin/main 2>/dev/null || \
-        git -C "$repo_path" rev-parse origin/master 2>/dev/null || \
-        git -C "$repo_path" rev-parse '@{u}' 2>/dev/null || \
-        echo ""
+    local repo_path="$1" ref
+    for ref in origin/HEAD origin/main origin/master '@{u}'; do
+        if git -C "$repo_path" rev-parse --verify --quiet "${ref}^{commit}" 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
 }
 
 # Update package pin in file
@@ -194,18 +194,6 @@ extract_repo_from_cache() {
         }
     }
     ' "$cache_file"
-}
-
-# Populate associative array with pinned packages
-load_pinned_packages() {
-    local -n packages_ref=$1
-    local pkg_name pin_hash
-
-    while IFS='|' read -r pkg_name pin_hash; do
-        if [[ -n "$pkg_name" && -n "$pin_hash" ]]; then
-            packages_ref["$pkg_name"]="$pin_hash"
-        fi
-    done < <(parse_pinned_packages)
 }
 
 # Parse config.org and extract pinned packages

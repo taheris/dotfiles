@@ -35,6 +35,7 @@ in
     }
     // optionalAttrs isDarwin {
       cookie7 = callPackage ../../packages/cookie7 { };
+      hex-app-record = callPackage ../../packages/hex-app-record { };
     }
     // optionalAttrs isLinux {
       apple-display-backlight =
@@ -67,7 +68,7 @@ in
           ;
       }
       // optionalAttrs (hasSuffix "darwin" system) {
-        inherit (pkgs) cookie7;
+        inherit (pkgs) cookie7 hex-app-record;
       }
       // optionalAttrs (hasSuffix "linux" system) {
         inherit (pkgs)
@@ -86,6 +87,9 @@ in
       checks = {
         obs-video-crop = pkgs.obs-video-crop;
         terminal-bridge = pkgs.terminal-bridge;
+      }
+      // optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+        inherit (pkgs) hex-app-record;
       }
       // optionalAttrs (system == "x86_64-linux") {
         strata-smoke = pkgs.strata.tests.smoke;

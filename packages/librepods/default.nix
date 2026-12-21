@@ -11,7 +11,7 @@
   systemd,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
+stdenv.mkDerivation {
   pname = "librepods";
   version = "1.0.0-rc1";
 
@@ -55,4 +55,4 @@ stdenv.mkDerivation (finalAttrs: {
     mainProgram = "librepods";
     platforms = lib.platforms.linux;
   };
-})
+}

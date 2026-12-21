@@ -18,7 +18,7 @@ in
     }
 
     chpwd() {
-      echo "$PWD" > "''${TMPDIR:-''${XDG_RUNTIME_DIR:-/tmp}}/last-dir";
+      printf '%s' "$PWD" > "''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}/last-dir"
     }
 
     fzf-json() {

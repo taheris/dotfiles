@@ -1,11 +1,24 @@
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 
 {
   perSystem =
     { pkgs, system, ... }:
     let
-      darwinHost = if system == "x86_64-darwin" then "m16" else "m1";
-      darwinHome = config.flake.darwinConfigurations.${darwinHost}.config.home-manager.users.shaun;
+      # Force full system and activation derivations, not just individual options.
+      configurations = {
+        darwin = lib.mapAttrs (_: host: host.system.drvPath) config.flake.darwinConfigurations;
+        nixos = lib.mapAttrs (
+          _: host: host.config.system.build.toplevel.drvPath
+        ) config.flake.nixosConfigurations;
+        homes = lib.mapAttrs (_: home: home.activationPackage.drvPath) config.flake.homeConfigurations;
+      };
+
+      darwinHome = config.flake.darwinConfigurations.m1.config.home-manager.users.shaun;
       linuxHome = config.flake.homeConfigurations."shaun@nix".config;
       linuxSystem = config.flake.nixosConfigurations.nix.config;
 
@@ -54,6 +67,55 @@
       cargoCompilerLine = ''rustc = "${lib.removeSuffix "/lib/rustlib/src/rust/library" darwinSession.RUST_SRC_PATH}/bin/rustc"'';
     in
     {
+      # A report only: don't pull foreign systems into the native build closure.
+      checks.host-configurations = pkgs.writeText "host-configurations.json" (
+        builtins.unsafeDiscardStringContext (builtins.toJSON configurations)
+      );
+
+      checks.lint =
+        pkgs.runCommand "dotfiles-lint"
+          {
+            nativeBuildInputs = with pkgs; [
+              nixfmt
+              deadnix
+              shellcheck
+            ];
+          }
+          ''
+            cd ${inputs.self}
+            find . -name '*.nix' -exec nixfmt --check {} +
+            deadnix --fail .
+            find . -name '*.sh' -exec shellcheck {} +
+            touch "$out"
+          '';
+
+      checks.doom-pin-update =
+        pkgs.runCommand "doom-pin-update-test"
+          {
+            nativeBuildInputs = [ pkgs.gitMinimal ];
+          }
+          ''
+            export HOME="$TMPDIR/home"
+            source ${../aspects/cli/_zsh/doom-pin-update.sh}
+            CONFIG_FILE="$TMPDIR/config.org"
+            echo '(package! example :pin "abc123")' > "$CONFIG_FILE"
+
+            git init -b main upstream
+            git -C upstream -c user.name=test -c user.email=test@example.org commit --allow-empty -m initial
+            rev=$(git -C upstream rev-parse HEAD)
+            git init "$EMACS_DIR/example"
+            git -C "$EMACS_DIR/example" remote add origin "$PWD/upstream"
+            git -C "$EMACS_DIR/example" config remote.origin.followRemoteHEAD never
+
+            main --dry-run
+            grep -F abc123 "$CONFIG_FILE"
+            DRY_RUN=false
+            main
+            grep -Fx "(package! example :pin \"$rev\")" "$CONFIG_FILE"
+            main
+            touch "$out"
+          '';
+
       checks.nix-gc-configuration =
         assert lib.assertMsg gcValid "invalid Linux garbage collection policy";
         pkgs.runCommand "nix-gc-configuration-test" { } ''

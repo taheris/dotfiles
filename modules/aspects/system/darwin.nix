@@ -117,7 +117,6 @@
             enable = true;
 
             brews = [
-              "pam-reattach"
               "podman"
               "podman-compose"
             ];
@@ -250,6 +249,11 @@
             '';
           };
 
+          security.pam.services.sudo_local = {
+            reattach = true;
+            touchIdAuth = true;
+          };
+
           system = {
             configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
             primaryUser = host.user;
@@ -343,20 +347,6 @@
 
               universalaccess.reduceMotion = true;
             };
-
-            patches = [
-              (pkgs.writeText "pam_tid.patch" ''
-                --- /etc/pam.d/sudo 2024-11-01 22:03:50
-                +++ /etc/pam.d/sudo 2024-11-01 22:03:54
-                @@ -1,4 +1,6 @@
-                 # sudo: auth account password session
-                +auth       optional       ${pkgs.pam-reattach}/lib/pam/pam_reattach.so
-                +auth       sufficient     pam_tid.so
-                 auth       include        sudo_local
-                 auth       sufficient     pam_smartcard.so
-                 auth       required       pam_opendirectory.so
-              '')
-            ];
           };
         };
     };

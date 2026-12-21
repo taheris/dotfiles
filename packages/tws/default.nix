@@ -42,7 +42,7 @@ let
       libxtst
       libxxf86vm
       libxcb
-      libz
+      zlib
       mesa
       nspr
       nss_latest
