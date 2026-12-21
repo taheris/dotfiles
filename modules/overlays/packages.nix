@@ -22,7 +22,6 @@ in
       obs-video-crop = callPackage ../../packages/obs-video-crop { };
 
       beads = inputs.wrix.packages.${system}.beads;
-      loom = inputs.loom.packages.${system}.loom;
       wrix = inputs.wrix.packages.${system}.wrix;
       wrix-notify-host = inputs.wrix.packages.${system}.wrix-notify-host;
       wrix-builder = inputs.wrix.packages.${system}.wrix-builder;

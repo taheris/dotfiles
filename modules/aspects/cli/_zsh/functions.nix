@@ -35,11 +35,6 @@ in
       cd $outdir
     }
 
-    loom-worktree() {
-      local id="$1"
-      git --git-dir=".git/worktrees/$id" --work-tree=".loom/beads/$id" "''${@:2}"
-    }
-
     nix-shell-packages() {
       local -a installables
       local package

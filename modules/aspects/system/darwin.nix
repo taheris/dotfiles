@@ -134,7 +134,7 @@
               "keepassxc"
               "ledger-wallet"
               "librewolf"
-              "little-snitch"
+              "little-snitch@6"
               "mactex"
               "mate-translate"
               "omniwm"

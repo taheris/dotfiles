@@ -184,7 +184,9 @@
         content = ''
           machine api.anthropic.com login apikey password ${config.sops.placeholder."llm/anthropic/api"}
           machine api.cerebras.ai login apikey password ${config.sops.placeholder."llm/cerebras"}
-          machine generativelanguage.googleapis.com login apikey password ${config.sops.placeholder."llm/gemini"}
+          machine generativelanguage.googleapis.com login apikey password ${
+            config.sops.placeholder."llm/gemini"
+          }
           machine api.mistral.ai login apikey password ${config.sops.placeholder."llm/mistral"}
           machine api.openai.com login apikey password ${config.sops.placeholder."llm/openai"}
           machine irc.libera.chat login proto1 password ${config.sops.placeholder.libera}

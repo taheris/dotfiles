@@ -68,25 +68,6 @@
         "type": "github"
       }
     },
-    "celler-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791002949,
-        "narHash": "sha256-qDnTXcnV7ZvmGMtpEse+ymr05QuuULtlzroqGrpP8VA=",
-        "ref": "refs/heads/main",
-        "rev": "de7e34848770f3cd274a276e15d3c459fee86f99",
-        "revCount": 673,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/celler-cache/celler.git"
-      },
-      "original": {
-        "rev": "de7e34848770f3cd274a276e15d3c459fee86f99",
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/celler-cache/celler.git"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1793836618,
@@ -107,11 +88,11 @@
     "dank-qml-common": {
       "flake": false,
       "locked": {
-        "lastModified": 1794150008,
-        "narHash": "sha256-04v9TZkFikV738/IQCqDqGj+ejT8R6/uwrsatDVlHdo=",
+        "lastModified": 1797621214,
+        "narHash": "sha256-83b/9FNZjseoJp8Ova+v8dOrYs/T1B1F62QPe3VaFnE=",
         "owner": "duxlabs-dev",
         "repo": "dux-qml-common",
-        "rev": "0877466a25b8e191a865bf75d0e500de6351ae04",
+        "rev": "e34fbea8972dfa64049ffc4cfd009d94cde0ee9e",
         "type": "github"
       },
       "original": {
@@ -127,10 +108,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796097184,
-        "narHash": "sha256-ODt8fCTzG7Ijfja5S9j9Ea9Gle0XJrbeVRwuCG58ut8=",
+        "lastModified": 1797826184,
+        "narHash": "sha256-F3Q/AtsAfCZYh64tM68Z9QYr+jjX+nSj7g2GjlFd0eo=",
         "ref": "master",
-        "rev": "1722c669c27ac41528d73e4933f4bbede026f34b",
+        "rev": "b5cf18e386c429d26c9e53d47b03da68cf2121a0",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/LnL7/nix-darwin.git"
@@ -144,10 +125,10 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1796024480,
-        "narHash": "sha256-cMd3ms/S7i6ZXwpuUDJOCQIRfCxoFZi2swyE1cbLsiw=",
+        "lastModified": 1797791428,
+        "narHash": "sha256-iMEqejZD84xKacuuNt63ENoyvcEvJ3nndMgIiQ7eJz4=",
         "ref": "refs/heads/main",
-        "rev": "e52998ab8ecf49f7490686b76fb8e18319b633d9",
+        "rev": "dd1467c9218e0b8aaf78de2c67180431e881e30c",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/denful/den.git"
@@ -161,16 +142,17 @@
     "dms": {
       "inputs": {
         "dank-qml-common": "dank-qml-common",
+        "dux-qt-runtime": "dux-qt-runtime",
         "flake-compat": "flake-compat",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1794152448,
-        "narHash": "sha256-D8Ps69xp345EKBDqgznn5kDeb2UEOtNX5+wChMKGBDo=",
+        "lastModified": 1797622960,
+        "narHash": "sha256-fZ/ghRDW7DhYP9y4jI8hvlNP8E4q0AAnp2XG+VDycrc=",
         "ref": "stable",
-        "rev": "43255a46ea01e9d0de1fe8ce9897c0d71566b2a8",
+        "rev": "52f8e6d44ec9b71078787df55e31fa548709e003",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/AvengeMedia/DankMaterialShell.git"
@@ -189,10 +171,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796190285,
-        "narHash": "sha256-5JeBkQA5feReA7+CJjVHEuOwcV93HEwtgEqy712WSP8=",
+        "lastModified": 1797822713,
+        "narHash": "sha256-cXghzx5ypEeNakBXutO9Yi1xjY70L//scymu/EYjltY=",
         "ref": "master",
-        "rev": "67acf3a21c4cd882883091d2cd7bf03aa9647fd8",
+        "rev": "337ed603bfc881ae7a192a74934fd59dc9b1c8bd",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/AvengeMedia/dms-plugin-registry.git"
@@ -202,6 +184,27 @@
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/AvengeMedia/dms-plugin-registry.git"
+      }
+    },
+    "dux-qt-runtime": {
+      "inputs": {
+        "nixpkgs": [
+          "dms",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797621930,
+        "narHash": "sha256-ga7RRl7UNim7U1njkKj+go7AUKtOcBIGhhi5tOse1xA=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-runtime",
+        "rev": "f87837a7af6e4307d8e806c6887276d23563dd79",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-runtime",
+        "type": "github"
       }
     },
     "fenix": {
@@ -262,10 +265,10 @@
     },
     "flake-file": {
       "locked": {
-        "lastModified": 1792905615,
-        "narHash": "sha256-KdGEzlRQPHBbNPD+AChjry8eWEx0TCrGKy1Hkacj+bA=",
+        "lastModified": 1796241694,
+        "narHash": "sha256-AShOpvtpN9K0AfevWIlV6yjnL6Nb2tUsp4gjPVqs6t8=",
         "ref": "refs/heads/main",
-        "rev": "7b08dbc223bb1a758a515aad9653a6bf196bc772",
+        "rev": "14e9d8273253aaa23477b3b2ac039db6922f307a",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/vic/flake-file.git"
@@ -333,26 +336,6 @@
         "type": "gitlab"
       }
     },
-    "gorgon-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1781043113,
-        "narHash": "sha256-Jd4E7qN/9pCCYBLxWwHKjrRBt7gTBEZUYzoCAGH1nXg=",
-        "ref": "nix-daemon-2",
-        "rev": "f42f79a9d52787802ccaf23cf67329d32a78184c",
-        "revCount": 434,
-        "submodules": true,
-        "type": "git",
-        "url": "https://codeberg.org/blitz/gorgon.git"
-      },
-      "original": {
-        "ref": "nix-daemon-2",
-        "rev": "f42f79a9d52787802ccaf23cf67329d32a78184c",
-        "submodules": true,
-        "type": "git",
-        "url": "https://codeberg.org/blitz/gorgon.git"
-      }
-    },
     "hex": {
       "inputs": {
         "home-manager": [
@@ -363,11 +346,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796213938,
-        "narHash": "sha256-IKFKBTOzO5g4bnGJwE9SPaTYmRA62OyOhBQiesFSlNE=",
+        "lastModified": 1797814289,
+        "narHash": "sha256-3+kz28ENkOz9cHBhh7KQ8JI4YZP+P4NakJ0n+TmvRng=",
         "owner": "anomalyco",
         "repo": "hex",
-        "rev": "6e237bea1c3085a223a924dbf178a426af76f86d",
+        "rev": "83ea1406c13104d29f321ea6aa04158beb135288",
         "type": "github"
       },
       "original": {
@@ -383,10 +366,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796206379,
-        "narHash": "sha256-Z+u6dgTfVBXKv9xWGMzQif/OOcCyhJhVuqHYYIzYuA0=",
+        "lastModified": 1797815796,
+        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
         "ref": "master",
-        "rev": "295f61acff826eaff102259e13a929d6d35bea12",
+        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/nix-community/home-manager.git"
@@ -412,47 +395,6 @@
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/vic/import-tree.git"
-      }
-    },
-    "loom": {
-      "inputs": {
-        "celler-src": "celler-src",
-        "crane": [
-          "loom",
-          "wrix",
-          "crane"
-        ],
-        "fenix": [
-          "loom",
-          "wrix",
-          "fenix"
-        ],
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "gorgon-src": "gorgon-src",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": "treefmt-nix",
-        "wrix": [
-          "wrix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795967285,
-        "narHash": "sha256-dWUszEiwb1/LDFpBrV9ZEkPs3m+hNufWoAH1YTHu1zs=",
-        "ref": "main",
-        "rev": "9b6464b317a4f71a79ea1a15b28fcad4d55cab01",
-        "shallow": true,
-        "type": "git",
-        "url": "ssh://git@github.com/taheris/loom.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "ssh://git@github.com/taheris/loom.git"
       }
     },
     "loom-src": {
@@ -554,10 +496,10 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796090349,
-        "narHash": "sha256-5srci57zsJ5GoJXaLjCpxTUI/D8FJTt+uDCcC4gMcC0=",
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
         "ref": "nixpkgs-unstable",
-        "rev": "478c8314389ef60a6286b825d8ab363ab62f73bd",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/nixos/nixpkgs.git"
@@ -622,7 +564,6 @@
         "hex": "hex",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
-        "loom": "loom",
         "niri": "niri",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs",
@@ -678,10 +619,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1795471345,
-        "narHash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "ref": "master",
-        "rev": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/Mic92/sops-nix.git"
@@ -715,10 +656,10 @@
         "tinted-zed": "tinted-zed"
       },
       "locked": {
-        "lastModified": 1795894783,
-        "narHash": "sha256-Mv2wmGmur+kkEF3WdSfqrwrraAbRTnYjMPKVoWHpLd8=",
+        "lastModified": 1796772142,
+        "narHash": "sha256-36R2EmHGmBeV716Au00MlA5Jwnf3nPrmLb2u4BNghdQ=",
         "ref": "master",
-        "rev": "3482216365d1a373c31b5d500a8671ff78f66a10",
+        "rev": "e58bc9045048a20e8e69198b698924c3eac045e5",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/nix-community/stylix.git"
@@ -813,29 +754,6 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
-          "loom",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795615686,
-        "narHash": "sha256-/C0FK2Fwq0aWE/GADYyYbAIdQeGfYBbWMin3tfks1NA=",
-        "ref": "main",
-        "rev": "b7b56d3c8833016c650ca542b1230e6130299741",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/numtide/treefmt-nix.git"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/numtide/treefmt-nix.git"
-      }
-    },
-    "treefmt-nix_2": {
-      "inputs": {
-        "nixpkgs": [
           "wrix",
           "nixpkgs"
         ]
@@ -867,7 +785,7 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "treefmt-nix": "treefmt-nix_2"
+        "treefmt-nix": "treefmt-nix"
       },
       "locked": {
         "lastModified": 1795168917,

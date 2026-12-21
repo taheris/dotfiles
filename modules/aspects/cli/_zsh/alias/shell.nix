@@ -10,7 +10,6 @@ in
   programs.zsh.shellAliases = {
     # cd src
     cdd = "cd ${taheris}/dotfiles";
-    cdl = "cd ${taheris}/loom";
     cdo = "cd ${taheris}/org";
     cds = "cd ${taheris}/secrets";
     cdw = "cd ${taheris}/wrix";
