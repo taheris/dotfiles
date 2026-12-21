@@ -26,6 +26,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    doom = {
+      url = "git+https://github.com/doomemacs/core.git?ref=master&shallow=1&submodules=1";
+      flake = false;
+    };
+
     flake-file.url = "git+ssh://git@github.com/vic/flake-file.git?shallow=1";
 
     flake-parts = {

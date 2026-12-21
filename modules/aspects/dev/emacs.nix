@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 
 # Depends on `my.secrets` being included alongside this aspect — the
 # `sops.templates.authinfo` block reads `config.sops.placeholder.*`.
@@ -15,7 +15,7 @@
       inherit (lib) concatStringsSep mkIf mkMerge;
       inherit (lib.hm) dag;
       inherit (lib.meta) getExe;
-      inherit (pkgs.stdenv.hostPlatform) isCygwin isDarwin isLinux;
+      inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 
       package = emacsPackage.emacsWithPackages emacsPackages;
       emacsPackage = with pkgs; emacsPackagesFor emacs-pgtk;
@@ -35,6 +35,8 @@
 
       doom = "${config.xdg.configHome}/doom";
       emacs = "${config.xdg.configHome}/emacs";
+      configHash = builtins.hashFile "sha256" ./_emacs/config.org;
+      environmentHash = builtins.hashString "sha256" "${config.home.path}:${path}";
 
       # Activation has a minimal PATH, which Doom would otherwise persist for
       # GUI Emacs. Include user tools and the host's configured system paths.
@@ -89,21 +91,13 @@
       };
 
       home = {
-        activation.doomEmacs = dag.entryAfter [ "writeBoundary" ] ''
-          if [[ ! -d ${emacs} ]]; then
-            export PATH="${path}"
-            git clone --depth 1 --recurse-submodules --shallow-submodules \
-              https://github.com/doomemacs/core ${emacs}
-            doom install
-          fi
-        '';
-
-        # Refresh even when config.org is unchanged (e.g. new profile tools).
-        activation.doomEnvironment = dag.entryAfter [ "onFilesChange" "installPackages" ] ''
-          if [[ -x ${emacs}/bin/doom ]]; then
-            export PATH="${path}"
-            run ${emacs}/bin/doom sync --env --reload
-          fi
+        activation.doomEmacs = dag.entryAfter [ "linkGeneration" "installPackages" ] ''
+          PATH="${path}" \
+          SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt \
+          SSL_CERT_DIR=${pkgs.cacert}/etc/ssl/certs \
+          run ${pkgs.bash}/bin/bash ${./_emacs/activate.sh} \
+            ${lib.escapeShellArg emacs} ${lib.escapeShellArg doom} ${inputs.doom.rev} \
+            ${getExe package} ${configHash} ${environmentHash}
         '';
 
         file = {
@@ -115,25 +109,6 @@
           doomConfig = {
             source = ./_emacs/config.org;
             target = "${doom}/config.org";
-            onChange = ''
-              ${getExe package} --batch \
-                --eval "(require 'ob-tangle)" \
-                --eval "(setq org-confirm-babel-evaluate t)" \
-                --eval "(setq IS-LINUX ${if isLinux then "t" else "nil"})" \
-                --eval "(setq IS-MAC ${if isDarwin then "t" else "nil"})" \
-                --eval "(setq IS-WINDOWS ${if isCygwin then "t" else "nil"})" \
-                --eval "(org-babel-tangle-file \"${doom}/config.org\")"
-
-              export PATH="${path}"
-              export SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
-              export SSL_CERT_DIR=${pkgs.cacert}/etc/ssl/certs
-
-              git -C ${emacs} remote set-url origin https://github.com/doomemacs/core
-              git -C ${emacs} submodule sync --recursive
-              git -C ${emacs} submodule update -f --init --recursive
-
-              doom sync -e
-            '';
           };
 
           ".config/emacs/.local/cache/tree-sitter".source =

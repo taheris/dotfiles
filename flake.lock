@@ -186,6 +186,26 @@
         "url": "ssh://git@github.com/AvengeMedia/dms-plugin-registry.git"
       }
     },
+    "doom": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797112083,
+        "narHash": "sha256-jOX+If56XJFymo0MkALw7d3+2Ow5sihNp+Vu/DXE0g0=",
+        "ref": "master",
+        "rev": "49213b43777c7bda1f59741aed40e55a6484d2c7",
+        "shallow": true,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/doomemacs/core.git"
+      },
+      "original": {
+        "ref": "master",
+        "shallow": true,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/doomemacs/core.git"
+      }
+    },
     "dux-qt-runtime": {
       "inputs": {
         "nixpkgs": [
@@ -559,6 +579,7 @@
         "den": "den",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
+        "doom": "doom",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "hex": "hex",

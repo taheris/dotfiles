@@ -77,6 +77,7 @@ return {
         ipcEnabled = true,
         preventSleepEnabled = false,
         systemHyperTrigger = "None",
+        tileSettingsWindow = true,
         updateChecksEnabled = true,
     },
     gestures = {

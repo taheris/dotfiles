@@ -17,7 +17,7 @@
 
     in
     {
-      _module.args = { inherit flakeUser; };
+      _module.args = { inherit dotfiles flakeUser; };
 
       imports = [
         ./_zsh/alias

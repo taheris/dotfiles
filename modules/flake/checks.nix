@@ -89,6 +89,16 @@
             touch "$out"
           '';
 
+      checks.doom-activation =
+        pkgs.runCommand "doom-activation-test"
+          {
+            nativeBuildInputs = [ pkgs.gitMinimal ];
+          }
+          ''
+            bash ${../aspects/dev/_emacs/test-activate.sh} ${../aspects/dev/_emacs/activate.sh}
+            touch "$out"
+          '';
+
       checks.doom-pin-update =
         pkgs.runCommand "doom-pin-update-test"
           {

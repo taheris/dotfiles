@@ -1,4 +1,4 @@
-{ ... }:
+{ dotfiles, ... }:
 
 {
   programs.zsh.shellAliases = {
@@ -11,7 +11,7 @@
     dm = "doom";
     dmb = "doom build";
     dmd = "doom doctor";
-    dme = "doom env";
+    dme = "doom sync --env --reload";
     dmh = "doom help";
     dmi = "doom info";
     dmp = "doom purge";
@@ -23,7 +23,7 @@
     dmsypr = "doom sync --prune";
     dmsyr = "doom sync --rebuild";
     dmsyu = "doom sync -u";
-    dmup = "doom upgrade";
+    dmup = "nix flake update doom --flake ${dotfiles}";
     dmupp = "doom upgrade --packages";
 
     # go
