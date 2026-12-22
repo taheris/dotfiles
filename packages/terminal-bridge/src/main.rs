@@ -1,6 +1,5 @@
 //! Terminal-aware consume/expel for niri and OmniWM. Never kills GUI windows.
 
-use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs::{self, File, OpenOptions};
@@ -11,95 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
-
-type Result<T> = std::result::Result<T, String>;
-
-fn output(program: &str, args: &[&str]) -> Result<String> {
-    let result = Command::new(program)
-        .args(args)
-        .output()
-        .map_err(|e| format!("{program}: {e}"))?;
-    if !result.status.success() {
-        return Err(format!(
-            "{program}: {}",
-            String::from_utf8_lossy(&result.stderr).trim()
-        ));
-    }
-    String::from_utf8(result.stdout)
-        .map(|s| s.trim_end_matches('\n').to_owned())
-        .map_err(|e| e.to_string())
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct Window {
-    id: String,
-    pid: Option<u32>,
-    app: String,
-    workspace: Option<String>,
-    column: Option<u64>,
-    focused: bool,
-    fullscreen: bool,
-}
-
-impl Window {
-    fn terminal(&self) -> bool {
-        matches!(
-            self.app.as_str(),
-            "Alacritty" | "alacritty" | "org.alacritty"
-        )
-    }
-}
-
-fn scalar(value: &Value) -> Option<String> {
-    value
-        .as_str()
-        .map(str::to_owned)
-        .or_else(|| value.as_u64().map(|v| v.to_string()))
-}
-
-fn parse_windows(json: &str, kind: WmKind) -> Result<Vec<Window>> {
-    let raw: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let list = match kind {
-        WmKind::Niri => raw.as_array(),
-        WmKind::Omniwm => raw["result"]["payload"]["windows"].as_array(),
-    }
-    .ok_or("invalid window query response")?;
-    list.iter()
-        .map(|w| {
-            let (app, workspace, column, focused, fullscreen) = match kind {
-                WmKind::Niri => (
-                    &w["app_id"],
-                    &w["workspace_id"],
-                    &w["layout"]["pos_in_scrolling_layout"][0],
-                    &w["is_focused"],
-                    &w["is_fullscreen"],
-                ),
-                WmKind::Omniwm => (
-                    &w["app"]["bundleId"],
-                    &w["workspace"]["id"],
-                    &w["columnIndex"],
-                    &w["isFocused"],
-                    &w["isFullscreen"],
-                ),
-            };
-            Ok(Window {
-                id: scalar(&w["id"]).ok_or("window has no ID")?,
-                pid: w["pid"].as_u64().and_then(|n| n.try_into().ok()),
-                app: app.as_str().unwrap_or_default().to_owned(),
-                workspace: scalar(workspace),
-                column: column.as_u64(),
-                focused: focused.as_bool().unwrap_or(false),
-                fullscreen: fullscreen.as_bool().unwrap_or(false),
-            })
-        })
-        .collect()
-}
-
-#[derive(Clone, Copy)]
-enum WmKind {
-    Niri,
-    Omniwm,
-}
+use terminal_bridge::{OMNI_CTL, Result, Window, WmKind, output};
 
 trait WindowManager {
     fn windows(&self) -> Result<Vec<Window>>;
@@ -108,26 +19,14 @@ trait WindowManager {
 }
 
 struct Wm(WmKind);
-const OMNI_CTL: &str = "/Applications/OmniWM.app/Contents/MacOS/omniwmctl";
 
 impl WindowManager for Wm {
     fn windows(&self) -> Result<Vec<Window>> {
-        let json = match self.0 {
-            WmKind::Niri => output("niri", &["msg", "-j", "windows"]),
-            WmKind::Omniwm => output(OMNI_CTL, &["query", "windows", "--format", "json"]),
-        }?;
-        parse_windows(&json, self.0)
+        self.0.windows()
     }
 
     fn focus(&self, window: &Window) -> Result<()> {
-        match self.0 {
-            WmKind::Niri => output(
-                "niri",
-                &["msg", "action", "focus-window", "--id", &window.id],
-            ),
-            WmKind::Omniwm => output(OMNI_CTL, &["window", "focus", &window.id]),
-        }
-        .map(|_| ())
+        self.0.focus(&window.id)
     }
 
     fn fallback(&self, action: &str) -> Result<()> {
@@ -397,7 +296,16 @@ fn slurp(wm: &impl WindowManager, tmux: &Tmux) -> Result<bool> {
         return Ok(false);
     }
     let current = wm.windows()?;
-    if slurp_pair(&current) != Some((dst, src))
+    // Terminal titles can change while querying tmux. Recheck identity and
+    // placement, not the title or display metadata used for session restore.
+    let unchanged = |a: &Window, b: &Window| {
+        a.id == b.id
+            && a.pid == b.pid
+            && a.app == b.app
+            && a.workspace == b.workspace
+            && a.column == b.column
+    };
+    if !slurp_pair(&current).is_some_and(|(d, s)| unchanged(d, dst) && unchanged(s, src))
         || tmux.endpoint(dst, &current).as_ref() != Some(&destination)
         || tmux.endpoint(src, &current).as_ref() != Some(&source)
     {

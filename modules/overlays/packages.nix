@@ -77,6 +77,12 @@ in
         inherit (pkgs) strata tailscale-nextdns;
       };
 
+      apps.wm-session = {
+        type = "app";
+        program = lib.getExe' pkgs.terminal-bridge "wm-session";
+        meta.description = "Save and restore niri or OmniWM workspaces";
+      };
+
       checks = {
         obs-video-crop = pkgs.obs-video-crop;
         terminal-bridge = pkgs.terminal-bridge;

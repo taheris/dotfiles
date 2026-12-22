@@ -76,6 +76,7 @@ return {
         hyperKeyModifiers = "Control+Option+Shift+Command",
         ipcEnabled = true,
         preventSleepEnabled = false,
+        restoreReopenedAppWindows = true,
         systemHyperTrigger = "None",
         tileSettingsWindow = true,
         updateChecksEnabled = true,

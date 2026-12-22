@@ -1,5 +1,5 @@
 use super::*;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::io::Read;
@@ -7,6 +7,7 @@ use std::os::fd::{AsRawFd, FromRawFd};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use terminal_bridge::parse_windows;
 
 fn window(id: &str, pid: u32, column: u64, focused: bool) -> Window {
     Window {
@@ -15,8 +16,10 @@ fn window(id: &str, pid: u32, column: u64, focused: bool) -> Window {
         app: "Alacritty".to_owned(),
         workspace: Some("1".to_owned()),
         column: Some(column),
+        row: Some(1),
         focused,
         fullscreen: false,
+        ..Window::default()
     }
 }
 
@@ -611,6 +614,10 @@ fn slurp_preserves_process_history_and_detaches_source() {
     let client = h.right("printf 'bridge-history-marker\\n'; sleep 600");
     let source = h.endpoint(1);
     let pid = h.pane_pid(&source.pane);
+    h.wm.snapshots
+        .borrow_mut()
+        .push_back(h.wm.items.borrow().clone());
+    h.wm.items.borrow_mut()[1].title = "changed while querying tmux".into();
     assert!(slurp(&h.wm, &h.tmux).unwrap());
     assert_eq!(h.pane_pid(&source.pane), pid);
     assert!(

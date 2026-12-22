@@ -71,6 +71,44 @@ stderr and do **not** trigger native fallback after a possible partial transfer.
 The bridge does not migrate arbitrary non-tmux PTYs or move panes across tmux
 servers.
 
+## Desktop sessions (`wm-session`)
+
+The second Rust binary in this package uses the same window queries as the
+terminal bridge. A launchd agent on macOS or a graphical-session systemd timer
+on Linux runs `wm-session auto` on login and every minute. It restores once
+per compositor process, then saves the current layout. A rebuild or wake in
+the same session does not replay the layout. First use without a snapshot just
+starts saving. The old `niri-session-save` and `niri-session-restore` commands
+still work, and the previous `niri-session/session.json` is read if needed.
+
+```sh
+wm-session save                     # checkpoint now, e.g. before restarting
+wm-session restore --dry-run        # preview against currently open windows
+wm-session restore --no-launch      # arrange existing windows only
+wm-session restore                  # also open supported missing apps
+```
+
+OmniWM's native restore catalog gets first chance at window placement and
+sizes. The common restore then matches each tiled window once, within its
+app, preferring same-session IDs, exact title fingerprints, then existing
+positions. It restores workspace, column order and focus. Identical titles
+are interchangeable after a reboot. It does not close windows, rebuild
+vertical stacks, or save floating windows or scratchpads. The niri adapter
+expects the configured single active output; OmniWM uses numeric workspace
+names, not their display labels.
+
+Alacritty opens via `terminal-bridge launch`, Emacs uses new frames, and
+browsers launch at most once. Other apps outside the allowlist in
+`src/bin/wm-session/ipc.rs` must reopen themselves (e.g. macOS Resume).
+Keep **Reopen windows when logging back in** enabled on macOS if you want
+those documents restored. This is layout recovery, not persistence of shell
+processes, tmux panes, tabs or document contents.
+
+Snapshots live in `$XDG_STATE_HOME/wm-session/{niri,omniwm}` (default
+`~/.local/state/wm-session`). `session.json` is private and replaced atomically;
+`before-restore.json` retains the last automatic restore input. Inspect
+`~/Library/Logs/wm-session.log` or `journalctl --user -u wm-session.service`.
+
 ## Verification
 
 ```sh

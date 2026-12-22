@@ -166,10 +166,11 @@
                 Label = "com.barutsrb.omniwm";
                 ProgramArguments = [
                   "/usr/bin/open"
+                  "-g"
                   "-a"
                   "OmniWM"
                 ];
-                RunAtLoad = false;
+                RunAtLoad = true;
                 KeepAlive = false;
               };
             };

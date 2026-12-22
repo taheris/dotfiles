@@ -17,7 +17,7 @@
             exec ${pkgs.terminal-bridge}/bin/terminal-bridge launch
           '';
 
-          session = import ./_niri/session.nix { inherit pkgs spawnTerminal; };
+          session = lib.getExe' pkgs.terminal-bridge "wm-session";
           accents = import ./_niri/accents.nix {
             inherit lib pkgs;
             whichKey = lib.getExe config.programs.wlr-which-key.package;
@@ -113,8 +113,9 @@
               playerctl
               ungoogled-chromium
               xwayland-satellite
-              (writeShellScriptBin "niri-session-save" "exec ${session.save}")
-              (writeShellScriptBin "niri-session-restore" "exec ${session.restore}")
+              terminal-bridge
+              (writeShellScriptBin "niri-session-save" ''exec ${session} save "$@"'')
+              (writeShellScriptBin "niri-session-restore" ''exec ${session} restore "$@"'')
             ];
 
             preferXdgDirectories = true;
@@ -260,10 +261,6 @@
 
               prefer-no-csd = true;
 
-              spawn-at-startup = [
-                { command = [ "${session.restore}" ]; }
-              ];
-
               window-rules = [
                 {
                   matches = [
@@ -338,27 +335,35 @@
           };
 
           systemd.user = {
-            services.niri-session-save = {
+            services.wm-session = {
               Unit = {
-                Description = "Save niri session state";
-                After = [ "graphical-session.target" ];
+                Description = "Restore or save the niri desktop";
+                PartOf = [ "graphical-session.target" ];
+                ConditionEnvironment = "NIRI_SOCKET";
               };
               Service = {
                 Type = "oneshot";
-                ExecStart = "${session.save}";
+                TimeoutStartSec = "75s";
+                Environment = [
+                  "PATH=${config.programs.niri.package}/bin:${config.home.profileDirectory}/bin:/run/current-system/sw/bin"
+                  "XDG_STATE_HOME=${config.xdg.stateHome}"
+                  "XDG_DATA_HOME=${config.xdg.dataHome}"
+                ];
+                ExecStart = "${session} auto";
               };
             };
 
-            timers.niri-session-save = {
+            timers.wm-session = {
               Unit = {
-                Description = "Periodically save niri session state";
-                After = [ "graphical-session.target" ];
+                Description = "Restore niri on login, then checkpoint its layout";
+                PartOf = [ "graphical-session.target" ];
               };
               Timer = {
-                OnBootSec = "10min";
-                OnUnitActiveSec = "10min";
+                OnActiveSec = "1s";
+                OnUnitInactiveSec = "60s";
+                AccuracySec = "1s";
               };
-              Install.WantedBy = [ "timers.target" ];
+              Install.WantedBy = [ "graphical-session.target" ];
             };
           };
         };

@@ -24,6 +24,7 @@ rustPlatform.buildRustPackage {
   '';
 
   postInstall = ''
+    wrapProgram "$out/bin/wm-session" --prefix PATH : "$out/bin"
     wrapProgram "$out/bin/terminal-bridge" \
       --prefix PATH : ${
         lib.makeBinPath (
@@ -37,7 +38,7 @@ rustPlatform.buildRustPackage {
   '';
 
   meta = {
-    description = "Alacritty launcher and terminal-aware niri/OmniWM tmux pane transfers";
+    description = "Alacritty/tmux integration and desktop session restore for niri and OmniWM";
     mainProgram = "terminal-bridge";
     platforms = lib.platforms.unix;
   };

@@ -21,6 +21,28 @@
         };
     in
     {
+      home.packages = [ pkgs.terminal-bridge ];
+
+      launchd.agents.wm-session = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "${pkgs.coreutils}/bin/timeout"
+            "75s"
+            (lib.getExe' pkgs.terminal-bridge "wm-session")
+            "auto"
+          ];
+          EnvironmentVariables = {
+            PATH = "${config.home.profileDirectory}/bin:/usr/bin:/bin";
+            XDG_STATE_HOME = config.xdg.stateHome;
+          };
+          RunAtLoad = true;
+          StartInterval = 60;
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/wm-session.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/wm-session.log";
+        };
+      };
+
       xdg.configFile = lib.listToAttrs [
         (writableConfig "settings" ./_omniwm/settings.luau)
         (writableConfig "shell/shell" ./_omniwm/shell.luau)
